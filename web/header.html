@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Venus Fashion Store</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            .nav-link {
+                position: relative;
+            }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -2px;
+                left: 0;
+                background-color: #4f46e5;
+                transition: width 0.3s ease;
+            }
+
+            .nav-link:hover::after {
+                width: 100%;
+            }
+
+            .cart-badge {
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.1);
+                }
+                100% {
+                    transform: scale(1);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="bg-white shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-center h-16">
+                    <!-- Logo Section -->
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-tshirt text-2xl text-indigo-600"></i>
+                        <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                            Venus Fashion
+                        </span>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="index.html" class="nav-link font-medium text-gray-700 hover:text-indigo-600 transition-colors">Home</a>
+                        <a href="#" class="nav-link font-medium text-gray-700 hover:text-indigo-600 transition-colors">Shop</a>
+                        <a href="#" class="nav-link font-medium text-gray-700 hover:text-indigo-600 transition-colors">New Arrivals</a>
+                        <a href="#" class="nav-link font-medium text-gray-700 hover:text-indigo-600 transition-colors">Collections</a>
+                        <a href="advanced-search.html" class="nav-link font-medium text-gray-700 hover:text-indigo-600 transition-colors"> Advanced Search</a>
+                    </div>
+
+                    <!-- Right Side Icons -->
+                    <div class="flex items-center space-x-6">
+                        <button class="p-2 rounded-full text-gray-700 hover:text-indigo-600 hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <button class="p-2 rounded-full text-gray-700 hover:text-indigo-600 hover:bg-gray-100 transition-colors relative">
+                            <a href="cart.html"><i class="fas fa-shopping-cart"></i></a>
+                            <span class="cart-badge absolute -top-1 -right-1 bg-indigo-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                3
+                            </span>
+                        </button>
+                        <div class="relative group">
+                            <button class="p-1 rounded-full hover:ring-2 hover:ring-indigo-600 transition-all duration-300">
+                                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User" class="h-8 w-8 rounded-full object-cover">
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                                <a href="profile.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">My Profile</a>
+                                <a href="orders.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Orders</a>
+                                <a href="wishlist.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Wishlist</a>
+                                <div class="border-t border-gray-200"></div>
+                                <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign out</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="md:hidden">
+                        <button class="p-2 rounded-md text-gray-700 hover:text-indigo-600 hover:bg-gray-100 focus:outline-none">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </body>
+</html>

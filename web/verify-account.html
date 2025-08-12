@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>OTP Verification</title>
+        <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="assets/css/verify-account.css" />
+    </head>
+
+    <body>
+        <div class="container">
+            <header>
+                <i class="bx bxs-check-shield"></i>
+            </header>
+            <h4 class="title">Enter Verification Code</h4>
+            <p class="message">We have sent a verification code<br>to your Email Address</p>        
+            <div class="input-field">
+                <input type="number" />
+                <input type="number" disabled />
+                <input type="number" disabled />
+                <input type="number" disabled />
+                <input type="number" disabled />                
+            </div>
+            <button disabled>Verify Code</button>        
+        </div>
+        <script>
+            const inputs = document.querySelectorAll("input"),
+                    button = document.querySelector("button");
+
+// Create or select error message element for inline feedback
+            let errorMsg = document.querySelector('.error-message');
+            if (!errorMsg) {
+                errorMsg = document.createElement('p');
+                errorMsg.className = 'error-message';
+                errorMsg.style.color = 'red';
+                errorMsg.style.fontSize = '0.9em';
+                errorMsg.style.marginTop = '0.5em';
+                button.parentNode.insertBefore(errorMsg, button.nextSibling);
+            }
+
+            inputs.forEach((input, index) => {
+                input.addEventListener("input", (e) => {
+                    const currentInput = e.target;
+                    const value = currentInput.value;
+
+                    if (value.length > 1) {
+                        currentInput.value = value.slice(0, 1);
+                    }
+
+                    if (value && !/^[0-9]$/.test(value)) {
+                        currentInput.value = "";
+                        return;
+                    }
+
+                    const nextInput = inputs[index + 1];
+                    if (nextInput && nextInput.hasAttribute("disabled") && currentInput.value !== "") {
+                        nextInput.removeAttribute("disabled");
+                        nextInput.focus();
+                    }
+
+                    updateButtonState();
+                    errorMsg.textContent = "";
+                });
+
+                input.addEventListener("keydown", (e) => {
+                    const currentInput = e.target;
+                    const prevInput = inputs[index - 1];
+
+                    if (e.key === "Backspace") {
+                        if (currentInput.value === "") {
+                            if (prevInput) {
+                                prevInput.focus();
+                                for (let i = index; i < inputs.length; i++) {
+                                    inputs[i].setAttribute("disabled", true);
+                                    inputs[i].value = "";
+                                }
+                            }
+                            e.preventDefault();
+                        }
+                    } else if (e.key.length === 1 && !/[0-9]/.test(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            window.addEventListener("load", () => {
+                inputs[0].focus();
+                button.disabled = true;
+                button.classList.remove("active");
+            });
+
+            function updateButtonState() {
+                const enabledInputs = Array.from(inputs).filter(i => !i.disabled);
+                const allFilled = enabledInputs.every(i => i.value.trim() !== "" && i.value.length === 1);
+
+                if (allFilled) {
+                    button.disabled = false;
+                    button.classList.add("active");
+                } else {
+                    button.disabled = true;
+                    button.classList.remove("active");
+                }
+            }
+
+// Instead of defining verifyCode here, just bind button click to the external function
+            button.addEventListener('click', () => {
+                verifyCode(inputs, errorMsg, button);
+            });
+        </script>
+        <script src="assets/js/verify-account.js"></script>
+    </body>
+
+</html>

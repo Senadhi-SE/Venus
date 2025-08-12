@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>StyleHub - Premium Clothing Store</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background-color: #f9f9f9;
+            }
+
+            .hero-section {
+                background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+                background-size: cover;
+                background-position: center;
+                height: 80vh;
+            }
+
+            .gradient-bg {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            }
+
+            .product-card {
+                transition: all 0.3s ease;
+            }
+
+            .category-chip {
+                transition: all 0.2s ease;
+            }
+
+            .category-chip:hover {
+                background-color: #667eea;
+                color: white;
+            }
+
+            .search-panel {
+                transition: all 0.3s ease;
+                max-height: 0;
+                overflow: hidden;
+            }
+
+            .search-panel.active {
+                max-height: 500px;
+                padding: 20px 0;
+            }
+
+            .filter-btn.active {
+                background-color: #000;
+                color: white;
+            }
+
+            .search-filter {
+                transition: all 0.3s ease;
+            }
+
+            .search-filter:hover {
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .user-profile-menu {
+                display: none;
+            }
+
+            .user-avatar:hover + .user-profile-menu,
+            .user-profile-menu:hover {
+                display: block;
+            }
+
+            .price-range::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 20px;
+                height: 20px;
+                background: #667eea;
+                cursor: pointer;
+                border-radius: 50%;
+            }
+        </style>
+    </head>
+    <body class="font-sans bg-gray-50">
+
+        <div id="header-container"></div>
+
+        <!-- Hero Carousel -->
+        <section class="relative h-[80vh] overflow-hidden">
+            <!-- Slides -->
+            <div class="relative h-full w-full" id="heroCarousel">
+                <!-- Slide 1 -->
+                <div class="carousel-slide absolute inset-0 flex items-center transition-opacity duration-500 opacity-100" style="background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1483985988355-763728e1935b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); background-size: cover; background-position: center;">
+                    <div class="container mx-auto px-4 text-center md:text-left text-white">
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4">Summer Collection 2023</h1>
+                        <p class="text-xl mb-8 max-w-2xl mx-auto md:mx-0">Discover our premium selection of clothing designed for comfort and style</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition">Shop Now</button>
+                            <button class="bg-white hover:bg-gray-100 text-gray-800 px-8 py-3 rounded-lg font-medium transition">View Collection</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="carousel-slide absolute inset-0 flex items-center transition-opacity duration-500 opacity-0" style="background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); background-size: cover; background-position: center;">
+                    <div class="container mx-auto px-4 text-center md:text-left text-white">
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4">New Arrivals</h1>
+                        <p class="text-xl mb-8 max-w-2xl mx-auto md:mx-0">Explore our latest fashion trends for the season</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition">Shop New</button>
+                            <button class="bg-white hover:bg-gray-100 text-gray-800 px-8 py-3 rounded-lg font-medium transition">View Trends</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="carousel-slide absolute inset-0 flex items-center transition-opacity duration-500 opacity-0" style="background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1551232864-3f0892e62080?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); background-size: cover; background-position: center;">
+                    <div class="container mx-auto px-4 text-center md:text-left text-white">
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4">Winter Essentials</h1>
+                        <p class="text-xl mb-8 max-w-2xl mx-auto md:mx-0">Stay warm and stylish with our winter collection</p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition">Shop Winter</button>
+                            <button class="bg-white hover:bg-gray-100 text-gray-800 px-8 py-3 rounded-lg font-medium transition">View Coats</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Dots -->
+            <div class="absolute bottom-8 left-0 right-0 flex justify-center gap-2">
+                <button class="carousel-dot w-3 h-3 rounded-full bg-white opacity-50 hover:opacity-100 transition" data-slide="0"></button>
+                <button class="carousel-dot w-3 h-3 rounded-full bg-white opacity-50 hover:opacity-100 transition" data-slide="1"></button>
+                <button class="carousel-dot w-3 h-3 rounded-full bg-white opacity-50 hover:opacity-100 transition" data-slide="2"></button>
+            </div>
+
+            <!-- Navigation Arrows -->
+            <button class="carousel-prev absolute left-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white p-2 rounded-full transition">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="carousel-next absolute right-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white p-2 rounded-full transition">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </section>
+
+        <!-- Categories Section -->
+        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8">Shop by Category</h2>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-indigo-50 text-indigo-600 mb-2">
+                        <i class="fas fa-tshirt text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">T-Shirts</span>
+                </a>
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-pink-50 text-pink-600 mb-2">
+                        <i class="fas fa-vest text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">Shirts</span>
+                </a>
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-blue-50 text-blue-600 mb-2">
+                        <i class="fas fa-tshirt text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">Jeans</span>
+                </a>
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-yellow-50 text-yellow-600 mb-2">
+                        <i class="fas fa-female text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">Dresses</span>
+                </a>
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-green-50 text-green-600 mb-2">
+                        <i class="fas fa-shoe-prints text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">Shoes</span>
+                </a>
+                <a href="#" class="category-chip bg-white rounded-lg shadow p-4 text-center hover:shadow-md">
+                    <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-purple-50 text-purple-600 mb-2">
+                        <i class="fas fa-hat-cowboy text-2xl"></i>
+                    </div>
+                    <span class="text-sm font-medium">Accessories</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Featured Products -->
+        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900">Featured Products</h2>
+                <a href="#" class="text-indigo-600 hover:text-indigo-800 font-medium">View All</a>
+            </div>
+
+            <div id="featured-products-container" class="grid grid-cols-1 gap-y-10 gap-x-6 sm:grid-cols-2 lg:grid-cols-4 xl:gap-x-8">
+                <!-- Loading spinner / text while fetching products -->
+                <div class="col-span-full text-center text-gray-500">Loading featured products...</div>
+            </div>
+        </div>
+
+
+        <!-- Promotional Banner -->
+        <div class="max-w-7xl mx-auto px-4 pb-12 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="p-8 md:p-12 text-center md:text-left">
+                        <h3 class="text-2xl md:text-3xl font-bold text-white mb-2">End of Season Sale</h3>
+                        <p class="text-indigo-100 mb-4">Up to 50% off on selected items. Limited time offer!</p>
+                        <a href="#" class="inline-block bg-white text-indigo-600 px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition">Shop Now</a>
+                    </div>
+                    <div class="md:ml-auto">
+                        <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Promotional Banner" class="h-64 w-full object-cover md:h-full md:w-96">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <section id="products" class="py-12 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold">Our Products</h2>
+
+                    <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                        <span class="text-gray-600">Sort by:</span>
+                        <select class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>Featured</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Newest Arrivals</option>
+                            <option>Best Selling</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="products-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    <!-- Products will render here -->
+                </div>
+
+                <div id="pagination" class="flex justify-center mt-8 space-x-2"></div>
+
+            </div>
+        </section>
+
+        <!-- Newsletter Section -->
+        <div class="bg-gray-100 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                        Stay Updated
+                    </h2>
+                    <p class="mt-4 text-lg leading-6 text-gray-600">
+                        Subscribe to our newsletter for the latest trends, exclusive offers, and style tips.
+                    </p>
+                    <div class="mt-8 max-w-md mx-auto">
+                        <form class="sm:flex">
+                            <label for="email-address" class="sr-only">Email address</label>
+                            <input id="email-address" name="email" type="email" autocomplete="email" required class="w-full px-5 py-3 border border-gray-300 shadow-sm placeholder-gray-400 focus:ring-indigo-500 focus:border-indigo-500 sm:max-w-xs rounded-md" placeholder="Enter your email">
+                            <div class="mt-3 rounded-md shadow sm:mt-0 sm:ml-3 sm:flex-shrink-0">
+                                <button type="submit" class="w-full flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Subscribe
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+
+        <!-- Dynamic Footer Placeholder -->
+        <div id="footer-container"></div>
+
+        <!--        <script>                
+                    document.addEventListener("DOMContentLoaded", () => {
+                        const productsContainer = document.getElementById("products-grid");
+                        const paginationContainer = document.getElementById("pagination");
+        
+                        const PRODUCTS_PER_PAGE = 8;
+                        let currentPage = 1;
+                        let totalProducts = 0;
+                        let totalPages = 1;
+        
+                        // Load products of the current page
+                        function loadProducts(page) {
+                            fetch(`ProductController?page=${page}&limit=${PRODUCTS_PER_PAGE}`)
+                                    .then(response => {
+                                        if (!response.ok)
+                                            throw new Error("Network response was not ok");
+                                        return response.json();
+                                    })
+                                    .then(data => {
+                                        if (data.status && data.productList) {
+                                            const products = data.productList;
+        
+                                            // If your servlet returns total count, update totalProducts and totalPages
+                                            // Assuming the servlet also returns totalProducts in responseObj, e.g.:
+                                            // { status:true, productList: [...], totalProducts: 23 }
+                                            totalProducts = data.totalProducts || products.length;
+                                            totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
+        
+                                            renderProducts(products);
+                                            renderPagination();
+                                        } else {
+                                            productsContainer.innerHTML = "<p>No products found.</p>";
+                                            paginationContainer.innerHTML = "";
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error("Error loading products:", error);
+                                        productsContainer.innerHTML = `<p>Failed to load products: ${error.message}</p>`;
+                                        paginationContainer.innerHTML = "";
+                                    });
+                        }
+        
+                        // Render products grid
+                        function renderProducts(products) {
+                            productsContainer.innerHTML = "";
+        
+                            products.forEach(product => {
+                                // Derive image URL from product ID or property                        
+        
+                                const productHTML = `
+                <div class="product-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300 p-5 hover:-translate-y-1 hover:shadow-lg">
+                  <div class="relative">
+                    <img src="product-images/${product.id}/image1.jpeg" alt="${product.name}" class="w-full h-64 object-cover rounded-md">
+                    <div class="absolute top-2 right-2">
+                      <button class="bg-white p-2 rounded-full shadow hover:bg-gray-100">
+                        <i class="fas fa-heart text-gray-500"></i>
+                      </button>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 text-center rounded-b-md">
+                      Quick View
+                    </div>
+                  </div>
+                  <div class="mt-4">
+                    <h3 class="font-semibold text-lg mb-1">${product.name}</h3>
+                    <div class="flex items-center mb-2">
+                      <span class="text-gray-500 text-sm ml-2">(${product.reviewCount || 0})</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="font-bold text-lg">$${product.price.toFixed(2)}</span>
+                      <button class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700 transition">Add to Cart</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+                                productsContainer.insertAdjacentHTML("beforeend", productHTML);
+                            });
+                        }
+        
+                        // Render pagination buttons
+                        function renderPagination() {
+                            paginationContainer.innerHTML = "";
+        
+                            if (totalPages <= 1)
+                                return;
+        
+                            // Prev button
+                            const prevBtn = document.createElement("button");
+                            prevBtn.textContent = "Prev";
+                            prevBtn.disabled = currentPage === 1;
+                            prevBtn.className = buttonClass(prevBtn.disabled);
+                            prevBtn.addEventListener("click", () => {
+                                if (currentPage > 1) {
+                                    currentPage--;
+                                    loadProducts(currentPage);
+                                }
+                            });
+                            paginationContainer.appendChild(prevBtn);
+        
+                            // Page number buttons (show max 5 pages for brevity)
+                            let startPage = Math.max(1, currentPage - 2);
+                            let endPage = Math.min(totalPages, startPage + 4);
+                            if (endPage - startPage < 4) {
+                                startPage = Math.max(1, endPage - 4);
+                            }
+        
+                            for (let i = startPage; i <= endPage; i++) {
+                                const pageBtn = document.createElement("button");
+                                pageBtn.textContent = i;
+                                pageBtn.className = i === currentPage ? activePageBtnClass() : buttonClass(false);
+                                pageBtn.disabled = i === currentPage;
+                                pageBtn.addEventListener("click", () => {
+                                    currentPage = i;
+                                    loadProducts(currentPage);
+                                });
+                                paginationContainer.appendChild(pageBtn);
+                            }
+        
+                            // Next button
+                            const nextBtn = document.createElement("button");
+                            nextBtn.textContent = "Next";
+                            nextBtn.disabled = currentPage === totalPages;
+                            nextBtn.className = buttonClass(nextBtn.disabled);
+                            nextBtn.addEventListener("click", () => {
+                                if (currentPage < totalPages) {
+                                    currentPage++;
+                                    loadProducts(currentPage);
+                                }
+                            });
+                            paginationContainer.appendChild(nextBtn);
+                        }
+        
+                        // Button styling helpers
+                        function buttonClass(disabled) {
+                            let base = "px-3 py-1 rounded border border-indigo-600 text-indigo-600 hover:bg-indigo-600 hover:text-white transition ";
+                            if (disabled)
+                                base += "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-indigo-600";
+                            return base;
+                        }
+        
+                        function activePageBtnClass() {
+                            return "px-3 py-1 rounded border border-indigo-600 bg-indigo-600 text-white cursor-default";
+                        }
+        
+                        // Initial load
+                        loadProducts(currentPage);
+                    });
+        
+        
+                </script>-->
+        <script>
+            // Your existing header/footer loading, carousel, and other scripts remain unchanged
+
+
+            // Load header.html dynamically into #header-container
+            fetch('header.html')
+                    .then(response => {
+                        if (!response.ok)
+                            throw new Error('Failed to load footer');
+                        return response.text();
+                    })
+                    .then(html => {
+                        document.getElementById('header-container').innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error(err);
+                    });
+
+            // Load footer.html dynamically into #footer-container
+            fetch('footer.html')
+                    .then(response => {
+                        if (!response.ok)
+                            throw new Error('Failed to load footer');
+                        return response.text();
+                    })
+                    .then(html => {
+                        document.getElementById('footer-container').innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error(err);
+                    });
+
+            // Hero Carousel Functionality
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            const prevBtn = document.querySelector('.carousel-prev');
+            const nextBtn = document.querySelector('.carousel-next');
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.style.opacity = i === index ? '1' : '0';
+                });
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('opacity-100', i === index);
+                    dot.classList.toggle('opacity-50', i !== index);
+                });
+                currentSlide = index;
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            function prevSlide() {
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            // Auto-rotate slides every 5 seconds
+            let slideInterval = setInterval(nextSlide, 5000);
+
+            // Pause auto-rotation on hover
+            const carousel = document.getElementById('heroCarousel');
+            carousel.addEventListener('mouseenter', () => clearInterval(slideInterval));
+            carousel.addEventListener('mouseleave', () => {
+                slideInterval = setInterval(nextSlide, 5000);
+            });
+
+            // Event listeners
+            nextBtn.addEventListener('click', nextSlide);
+            prevBtn.addEventListener('click', prevSlide);
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    showSlide(parseInt(dot.dataset.slide));
+                });
+            });
+
+            // Search toggle functionality
+            //            document.getElementById('searchToggle').addEventListener('click', function () {
+            //                const searchPanel = document.getElementById('searchPanel');
+            //                searchPanel.classList.toggle('active');
+            //            });
+
+            // Filter button functionality
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    // Remove active class from siblings
+                    const siblings = this.parentNode.children;
+                    for (let sibling of siblings) {
+                        if (sibling !== this && sibling.classList.contains('filter-btn')) {
+                            sibling.classList.remove('active');
+                        }
+                    }
+                    // Toggle active class on clicked button
+                    this.classList.toggle('active');
+                });
+            });
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            document.addEventListener("DOMContentLoaded", () => {
+                const productsContainer = document.getElementById("products-grid");
+                const paginationContainer = document.getElementById("pagination");
+
+                const PRODUCTS_PER_PAGE = 8;
+                let currentPage = 1;
+                let totalProducts = 0;
+                let totalPages = 1;
+
+                // Load products of the current page with pagination
+                function loadProducts(page) {
+                    fetch(`ProductController?page=${page}&limit=${PRODUCTS_PER_PAGE}`)
+                            .then(response => {
+                                if (!response.ok)
+                                    throw new Error("Network response was not ok");
+                                return response.json();
+                            })
+                            .then(data => {
+                                if (data.status && data.productList) {
+                                    const products = data.productList;
+
+                                    // Update total products and total pages based on response
+                                    totalProducts = data.totalProducts || products.length;
+                                    totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
+                                    currentPage = page;
+
+                                    renderProducts(products);
+                                    renderPagination();
+                                } else {
+                                    productsContainer.innerHTML = "<p>No products found.</p>";
+                                    paginationContainer.innerHTML = "";
+                                }
+                            })
+                            .catch(error => {
+                                console.error("Error loading products:", error);
+                                productsContainer.innerHTML = `<p>Failed to load products: ${error.message}</p>`;
+                                paginationContainer.innerHTML = "";
+                            });
+                }
+
+                // Render product cards into the grid
+                function renderProducts(products) {
+                    productsContainer.innerHTML = "";
+
+                    products.forEach(product => {
+                        // Construct star rating HTML (full stars, half star, empty stars)
+                        let starRatingHTML = "";
+                        const rating = product.rating || 0;
+                        const fullStars = Math.floor(rating);
+                        const halfStar = (rating % 1) >= 0.5;
+                        const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+
+                        for (let i = 0; i < fullStars; i++) {
+                            starRatingHTML += `<i class="fas fa-star text-yellow-400"></i>`;  // solid filled star
+                        }
+                        if (halfStar) {
+                            starRatingHTML += `<i class="fas fa-star-half-alt text-yellow-400"></i>`; // half star
+                        }
+                        for (let i = 0; i < emptyStars; i++) {
+                            starRatingHTML += `<i class="far fa-star text-yellow-400"></i>`; // outlined empty star
+                        }
+
+                        const bestDealBadge = product.isBestDeal ? `
+            <div class="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold uppercase rounded px-2 py-1 shadow">
+                Best Deal
+            </div>` : "";
+
+                        const productHTML = `
+            <div class="product-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300 p-5 hover:-translate-y-1 hover:shadow-lg relative">            
+              <div class="relative">
+                <img src="product-images/${product.id}/image1.jpeg" alt="${product.name}" class="w-full h-64 object-cover rounded-md">
+                ${bestDealBadge}
+                <div class="absolute top-2 right-2">
+                  <button class="bg-white p-2 rounded-full shadow hover:bg-gray-100" aria-label="Add to wishlist">
+                    <i class="fas fa-heart text-gray-500"></i>
+                  </button>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 text-center rounded-b-md">
+                  Quick View
+                </div>
+              </div>
+              <div class="mt-4">
+                <h3 class="font-extrabold text-xl mb-1 text-gray-900">${product.name}</h3>
+                <div class="flex items-center mb-2 space-x-2 text-yellow-400">
+                  <div class="flex">${starRatingHTML}</div>
+                  <span class="text-gray-600 text-sm">(${product.reviewCount || 0})</span>
+                </div>
+                <div class="text-indigo-700 font-bold text-2xl mb-3">
+                  LKR ${product.price.toFixed(2)}
+                </div>
+                <div class="flex justify-between items-center space-x-2">
+                  <button 
+                    class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700 transition flex-1"
+                    onclick="viewProduct(${product.id})"
+                    aria-label="View details of ${product.name}">
+                    View Product
+                  </button>
+                  <button 
+                    class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition flex-1"
+                    onclick="addToCart(${product.id})"
+                    aria-label="Add ${product.name} to cart">
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            </div>
+        `;
+
+                        productsContainer.insertAdjacentHTML("beforeend", productHTML);
+                    });
+                }
+
+
+
+                // Render pagination buttons below the product grid
+                function renderPagination() {
+                    paginationContainer.innerHTML = "";
+
+                    if (totalPages <= 1)
+                        return;
+
+                    // Prev button
+                    const prevBtn = document.createElement("button");
+                    prevBtn.textContent = "Prev";
+                    prevBtn.disabled = currentPage === 1;
+                    prevBtn.className = buttonClass(prevBtn.disabled);
+                    prevBtn.addEventListener("click", () => {
+                        if (currentPage > 1) {
+                            loadProducts(currentPage - 1);
+                        }
+                    });
+                    paginationContainer.appendChild(prevBtn);
+
+                    // Page number buttons (max 5 pages shown)
+                    let startPage = Math.max(1, currentPage - 2);
+                    let endPage = Math.min(totalPages, startPage + 4);
+                    if (endPage - startPage < 4) {
+                        startPage = Math.max(1, endPage - 4);
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        const pageBtn = document.createElement("button");
+                        pageBtn.textContent = i;
+                        pageBtn.disabled = i === currentPage;
+                        pageBtn.className = i === currentPage ? activePageBtnClass() : buttonClass(false);
+                        pageBtn.addEventListener("click", () => {
+                            loadProducts(i);
+                        });
+                        paginationContainer.appendChild(pageBtn);
+                    }
+
+                    // Next button
+                    const nextBtn = document.createElement("button");
+                    nextBtn.textContent = "Next";
+                    nextBtn.disabled = currentPage === totalPages;
+                    nextBtn.className = buttonClass(nextBtn.disabled);
+                    nextBtn.addEventListener("click", () => {
+                        if (currentPage < totalPages) {
+                            loadProducts(currentPage + 1);
+                        }
+                    });
+                    paginationContainer.appendChild(nextBtn);
+                }
+
+                // Helper for button styling
+                function buttonClass(disabled) {
+                    let base = "px-3 py-1 rounded border border-indigo-600 text-indigo-600 hover:bg-indigo-600 hover:text-white transition ";
+                    if (disabled)
+                        base += "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-indigo-600";
+                    return base;
+                }
+
+                // Styling for active page button
+                function activePageBtnClass() {
+                    return "px-3 py-1 rounded border border-indigo-600 bg-indigo-600 text-white cursor-default";
+                }
+
+                // Redirect to single product page with product ID
+                window.viewProduct = function (productId) {
+                    window.location.href = `single-product-view.html?productId=${productId}`;
+                };
+ 
+                // Initial products load
+                loadProducts(currentPage);
+            });
+
+            // Reference to the featured products container (isolated)
+            const featuredProductsContainer = document.getElementById("featured-products-container");
+
+            /**
+             * Render featured products given an array of product objects.
+             * Uses a structure similar to the previous isolated function.
+             * 
+             * @param {Array} featuredProducts - Array of product objects
+             */
+            function renderFeaturedProducts(featuredProducts) {
+                featuredProductsContainer.innerHTML = ""; // Clear loading or old products
+
+                featuredProducts.forEach(product => {
+                    // Compute star HTML
+                    let starHTML = "";
+                    const rating = product.rating || 0;
+                    const fullStars = Math.floor(rating);
+                    const halfStar = (rating % 1) >= 0.5;
+                    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+
+                    for (let i = 0; i < fullStars; i++) {
+                        starHTML += `<i class="fas fa-star text-yellow-400"></i>`;
+                    }
+                    if (halfStar) {
+                        starHTML += `<i class="fas fa-star-half-alt text-yellow-400"></i>`;
+                    }
+                    for (let i = 0; i < emptyStars; i++) {
+                        starHTML += `<i class="far fa-star text-yellow-400"></i>`;
+                    }
+
+                    const discountBadge = product.discountPercent
+                            ? `<div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">-${product.discountPercent}%</div>`
+                            : "";
+                    const newBadge = product.isNew
+                            ? `<div class="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded-full">New</div>`
+                            : "";
+                    const rightBadge = discountBadge || newBadge;
+
+                    // **Emphasize the price more vividly and larger**
+                    let priceHTML = "";
+                    if ("discountPrice" in product && product.discountPrice != null) {
+                        priceHTML = `
+        <span class="text-3xl font-extrabold text-red-600">$${product.discountPrice.toFixed(2)}</span>
+        <span class="text-lg text-gray-400 line-through ml-3">$${product.price.toFixed(2)}</span>
+      `;
+                    } else if ("price" in product && product.price != null) {
+                        priceHTML = `<span class="text-2xl font-extrabold text-yellow-500">$${product.price.toFixed(2)}</span>`;
+                    } else {
+                        priceHTML = "<span class='text-3xl font-extrabold text-red-600'>Price N/A</span>";
+                    }
+
+                    // **Emphasize the product name more**
+                    const productNameHTML = `<h3 class="text-2xl font-extrabold text-gray-900 mb-2">${escapeHtml(product.name || 'Unnamed Product')}</h3>`;
+
+                    // Image: fallback handling
+                    let imageSrc = product.id ? `product-images/${product.id}/image1.jpeg` : "https://via.placeholder.com/320x256?text=No+Image";
+
+                    const productHTML = `
+      <div class="product-card bg-white rounded-lg overflow-hidden shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg relative">
+            <div class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold uppercase px-2 py-1 rounded shadow select-none z-10">
+      Today's deal 10% OFF'
+    </div>
+        <div class="relative">
+          <img src="${imageSrc}" alt="${escapeHtml(product.name || 'Product')}" class="w-full h-64 object-cover rounded-t-lg">
+          ${rightBadge}
+        </div>
+        <div class="p-6">
+          ${productNameHTML}
+          <div class="flex items-center mb-4 space-x-3 text-yellow-400">
+            <div class="flex">${starHTML}</div>
+            <span class="text-gray-600 text-base">(${product.reviewCount || 0} reviews)</span>
+          </div>
+          <div class="mb-6">
+            ${priceHTML}
+          </div>
+          <button 
+            class="w-full bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition duration-300 text-lg font-semibold"
+            onclick="addToCart(${product.id})"
+            aria-label="Add ${escapeHtml(product.name || '')} to cart">
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    `;
+
+                    featuredProductsContainer.insertAdjacentHTML("beforeend", productHTML);
+                });
+
+                if (featuredProducts.length === 0) {
+                    featuredProductsContainer.innerHTML = `<div class="col-span-full text-center text-gray-500">No featured products available.</div>`;
+                }
+            }
+
+
+            /**
+             * Utility function to escape HTML special characters to avoid XSS.
+             * @param {string} unsafe
+             * @returns {string}
+             */
+            function escapeHtml(unsafe) {
+                return unsafe
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#039;");
+            }
+
+            /**
+             * Loads featured products from your ProductController servlet.
+             * Fetches 4 active products with `limit=4`.
+             * Adjust URL if your servlet mapping is different.
+             */
+            function loadFeaturedProductsFromAPI() {
+                const url = "ProductController?limit=4";  // Adjust if context path differs
+
+                fetch(url)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! Status: ${response.status}`);
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            if (data.status) {
+                                // Assuming productList is an array in the JSON response
+                                const products = data.productList || [];
+                                // Map to expected fields & add any defaults or calculated fields
+                                const featuredProducts = products.map(p => ({
+                                        id: p.id,
+                                        name: p.name,
+                                        rating: p.rating || 0, // Ensure 0 if missing
+                                        reviewCount: p.reviewCount || 0, // Ensure 0 if missing
+                                        price: p.price,
+                                        discountPrice: p.discountPrice || null, // null if no discount price
+                                        discountPercent: p.discountPercent || null,
+                                        isNew: p.isNew || false,
+                                        imageSrc: `product-images/${p.id}/image1.jpeg`
+                                    }));
+                                renderFeaturedProducts(featuredProducts);
+                            } else {
+                                featuredProductsContainer.innerHTML = `<div class="col-span-full text-center text-red-500 font-semibold">Failed to load featured products: ${escapeHtml(data.message || 'Unknown error')}</div>`;
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Error fetching featured products:", error);
+                            featuredProductsContainer.innerHTML = `<div class="col-span-full text-center text-red-500 font-semibold">Error loading featured products.</div>`;
+                        });
+            }
+
+// Call this after DOM is loaded
+            document.addEventListener('DOMContentLoaded', () => {
+                loadFeaturedProductsFromAPI();
+            });
+
+
+// Simple toast notification
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.innerHTML = message;
+                toast.style.cssText = `
+        position: fixed; top: 20px; right: 20px; z-index: 9999;
+        background: #10b981; color: white; padding: 15px 20px;
+        border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        font-weight: 500; transition: all 0.3s ease;
+    `;
+
+                document.body.appendChild(toast);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+            
+            async function addToCart(productId) {
+                try {
+                    const response = await fetch('CartController', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            productId: productId,
+                            qty: 1
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.status === true) {
+                        showToast('✅ Successfully added to cart!');
+                    } else {
+                        showToast('❌ ' + (data.message || 'Failed to add to cart'));
+                    }
+
+                } catch (error) {
+                    showToast('❌ Error adding to cart');
+                    console.error('Error:', error);
+                }
+            }
+
+        </script>
+
+    </body>
+</html>

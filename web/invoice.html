@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Invoice History</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <!-- Add jsPDF for PDF generation -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.es.min.js"></script>
+        <style>
+            /* Custom scrollbar */
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #f1f1f1;
+                border-radius: 10px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: #888;
+                border-radius: 10px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+            /* Animation for download button */
+            @keyframes pulse {
+                0% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.05);
+                }
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            .download-btn:hover {
+                animation: pulse 1s infinite;
+            }
+
+            /* Product item styling */
+            .product-item {
+                display: inline-block;
+                background: #f3f4f6;
+                padding: 0.25rem 0.5rem;
+                margin: 0.125rem;
+                border-radius: 0.375rem;
+                font-size: 0.75rem;
+                color: #374151;
+            }
+
+            /* Loading spinner */
+            .spinner {
+                border: 2px solid #f3f3f3;
+                border-top: 2px solid #3498db;
+                border-radius: 50%;
+                width: 20px;
+                height: 20px;
+                animation: spin 1s linear infinite;
+                display: inline-block;
+                margin-right: 8px;
+            }
+
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        </style>
+    </head>
+    <body class="bg-gray-50">
+        <div id="header-container"></div>
+        <div class="container mx-auto px-4 py-8 max-w-7xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">Invoice History</h1>
+                    <p class="text-gray-600 mt-2">View and manage your invoices</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search invoices..." class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-200 flex items-center gap-2">
+                        <i class="fas fa-filter"></i>
+                        <span>Filter</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice ID</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created At</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Invoices will be dynamically injected here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div class="bg-white px-6 py-4 flex items-center justify-between border-t border-gray-200">
+                    <div class="flex-1 flex justify-between sm:hidden">
+                        <button id="prevMobile" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" disabled>
+                            Previous
+                        </button>
+                        <button id="nextMobile" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            Next
+                        </button>
+                    </div>
+                    <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                        <div>
+                            <p class="text-sm text-gray-700" id="paginationInfo">
+                                Showing <span id="startIndex">1</span> to <span id="endIndex">5</span> of <span id="totalCount">0</span> invoices
+                            </p>
+                        </div>
+                        <div>
+                            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination" id="paginationNav">
+                                <button id="prevDesktop" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" disabled>
+                                    <span class="sr-only">Previous</span>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div id="pageNumbers" class="flex">
+                                    <!-- Page numbers will be generated here -->
+                                </div>
+                                <button id="nextDesktop" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                    <span class="sr-only">Next</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast notification -->
+        <div id="toast" class="fixed bottom-4 right-4 hidden">
+            <div class="bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+                <i class="fas fa-check-circle"></i>
+                <span id="toast-message">Action completed successfully!</span>
+            </div>
+        </div>
+
+        <!-- Modal for viewing items -->
+        <div id="itemsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Invoice Items - #<span id="modalInvoiceId"></span></h3>
+                </div>
+                <div class="px-6 py-4 max-h-96 overflow-y-auto custom-scrollbar">
+                    <div id="itemsList" class="space-y-3">
+                        <!-- Items will be populated here -->
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                    <button onclick="closeModal()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition duration-200">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <div id="loadingOverlay" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg shadow-xl p-6 flex items-center">
+                <div class="spinner"></div>
+                <span>Generating PDF...</span>
+            </div>
+        </div>
+
+        <div id="footer-container"></div>
+        
+        <script>
+            // Global variables
+            const invoicesMap = {};
+            let allInvoices = [];
+            let filteredInvoices = [];
+            let currentPage = 1;
+            const itemsPerPage = 5;
+
+            // Initialize jsPDF - try multiple ways to access it
+            let jsPDF;
+            if (window.jspdf && window.jspdf.jsPDF) {
+                jsPDF = window.jspdf.jsPDF;
+            } else if (window.jsPDF) {
+                jsPDF = window.jsPDF;
+            } else {
+                console.error('jsPDF not loaded properly');
+            }
+
+            // Format date to human-readable string
+            function formatDate(dateStr) {
+                const date = new Date(dateStr);
+                const optionsDate = {year: 'numeric', month: 'short', day: 'numeric'};
+                const optionsTime = {hour: 'numeric', minute: 'numeric', hour12: true};
+                return {
+                    date: date.toLocaleDateString(undefined, optionsDate),
+                    time: date.toLocaleTimeString(undefined, optionsTime)
+                };
+            }
+
+            // Search functionality
+            function setupSearch() {
+                const searchInput = document.getElementById('searchInput');
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    
+                    if (searchTerm === '') {
+                        filteredInvoices = [...allInvoices];
+                    } else {
+                        filteredInvoices = allInvoices.filter(invoice => {
+                            const invoiceId = invoice.id.toString().toLowerCase();
+                            let itemsText = '';
+                            try {
+                                const items = JSON.parse(invoice.items);
+                                itemsText = items.map(item => item.product).join(' ').toLowerCase();
+                            } catch (e) {}
+                            
+                            return invoiceId.includes(searchTerm) || itemsText.includes(searchTerm);
+                        });
+                    }
+                    
+                    currentPage = 1;
+                    renderCurrentPage();
+                    updatePagination();
+                });
+            }
+
+            // Pagination functions
+            function getTotalPages() {
+                return Math.ceil(filteredInvoices.length / itemsPerPage);
+            }
+
+            function getCurrentPageData() {
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+                return filteredInvoices.slice(startIndex, endIndex);
+            }
+
+            function updatePaginationInfo() {
+                const totalItems = filteredInvoices.length;
+                const startIndex = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+                const endIndex = Math.min(currentPage * itemsPerPage, totalItems);
+                
+                document.getElementById('startIndex').textContent = startIndex;
+                document.getElementById('endIndex').textContent = endIndex;
+                document.getElementById('totalCount').textContent = totalItems;
+            }
+
+            function generatePageNumbers() {
+                const totalPages = getTotalPages();
+                const pageNumbersDiv = document.getElementById('pageNumbers');
+                pageNumbersDiv.innerHTML = '';
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageButton = document.createElement('button');
+                    pageButton.className = i === currentPage 
+                        ? 'z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium'
+                        : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium';
+                    
+                    pageButton.textContent = i;
+                    pageButton.addEventListener('click', () => {
+                        currentPage = i;
+                        renderCurrentPage();
+                        updatePagination();
+                    });
+                    
+                    pageNumbersDiv.appendChild(pageButton);
+                }
+            }
+
+            function updatePagination() {
+                const totalPages = getTotalPages();
+                
+                // Update pagination info
+                updatePaginationInfo();
+                
+                // Generate page numbers
+                generatePageNumbers();
+                
+                // Update previous/next buttons
+                const prevButtons = [document.getElementById('prevMobile'), document.getElementById('prevDesktop')];
+                const nextButtons = [document.getElementById('nextMobile'), document.getElementById('nextDesktop')];
+                
+                prevButtons.forEach(btn => {
+                    btn.disabled = currentPage === 1;
+                    btn.className = btn.className.replace(/ text-gray-300| cursor-not-allowed/g, '');
+                    if (btn.disabled) {
+                        btn.className += ' text-gray-300 cursor-not-allowed';
+                    }
+                });
+                
+                nextButtons.forEach(btn => {
+                    btn.disabled = currentPage === totalPages || totalPages === 0;
+                    btn.className = btn.className.replace(/ text-gray-300| cursor-not-allowed/g, '');
+                    if (btn.disabled) {
+                        btn.className += ' text-gray-300 cursor-not-allowed';
+                    }
+                });
+            }
+
+            function setupPaginationControls() {
+                // Previous buttons
+                document.getElementById('prevMobile').addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderCurrentPage();
+                        updatePagination();
+                    }
+                });
+                
+                document.getElementById('prevDesktop').addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderCurrentPage();
+                        updatePagination();
+                    }
+                });
+                
+                // Next buttons
+                document.getElementById('nextMobile').addEventListener('click', () => {
+                    if (currentPage < getTotalPages()) {
+                        currentPage++;
+                        renderCurrentPage();
+                        updatePagination();
+                    }
+                });
+                
+                document.getElementById('nextDesktop').addEventListener('click', () => {
+                    if (currentPage < getTotalPages()) {
+                        currentPage++;
+                        renderCurrentPage();
+                        updatePagination();
+                    }
+                });
+            }
+
+            // Render current page invoices
+            function renderCurrentPage() {
+                const pageData = getCurrentPageData();
+                renderInvoices(pageData);
+            }
+
+            // Render invoices into the table dynamically
+            function renderInvoices(invoices) {
+                const tbody = document.getElementById('invoice-table-body');
+                tbody.innerHTML = '';
+
+                if (invoices.length === 0) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                            No invoices found
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                invoices.forEach(invoice => {
+                    // Save to global map for detail view
+                    invoicesMap[invoice.id] = invoice;
+
+                    // Parse items JSON safely - handle different formats
+                    let itemsArray = [];
+                    try {
+                        if (typeof invoice.items === 'string') {
+                            itemsArray = JSON.parse(invoice.items);
+                        } else if (Array.isArray(invoice.items)) {
+                            itemsArray = invoice.items;
+                        }
+                    } catch (e) {
+                        console.error('Error parsing items JSON for invoice', invoice.id, e);
+                        itemsArray = [];
+                    }
+
+                    const productsHtml = itemsArray.length > 0 
+                        ? itemsArray.map(item => {
+                            const productName = item.productName || item.product || item.name || 'Unknown Product';
+                            const quantity = item.quantity || item.qty || 1;
+                            return `<span class="product-item">${productName} x${quantity}</span>`;
+                        }).join('')
+                        : '<span class="text-gray-400 text-sm">No items</span>';
+
+                    const productCount = itemsArray.length;
+
+                    const {date, time} = formatDate(invoice.createdAt);
+
+                    // Format total
+                    const totalDisplay = (invoice.total / 100).toLocaleString(undefined, {
+                        style: 'currency', 
+                        currency: 'LKR',
+                        minimumFractionDigits: 2
+                    });
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 transition duration-150';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">#${invoice.id}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${date}</div>
+                            <div class="text-sm text-gray-500">${time}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-wrap gap-1 max-w-xs">${productsHtml}</div>
+                            <div class="text-xs text-gray-500 mt-1">${productCount} product${productCount !== 1 ? 's' : ''}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-semibold text-gray-900">${totalDisplay}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <div class="flex gap-2 justify-end">
+                                <button onclick="viewItems(${invoice.id})" class="text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1 rounded-lg flex items-center gap-1 transition duration-200">
+                                    <i class="fas fa-eye"></i>
+                                    <span>View</span>
+                                </button>
+                                <button onclick="downloadInvoice(${invoice.id})" class="download-btn text-blue-600 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-lg flex items-center gap-1 transition duration-200">
+                                    <i class="fas fa-file-download"></i>
+                                    <span>Download</span>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Show invoice items modal
+            function viewItems(invoiceId) {
+                console.log('ViewItems called with ID:', invoiceId); // Debug log
+                
+                const invoice = invoicesMap[invoiceId];
+                if (!invoice) {
+                    console.error('Invoice not found:', invoiceId); // Debug log
+                    showToast("Invoice not found", "error");
+                    return;
+                }
+
+                console.log('Invoice data:', invoice); // Debug log
+
+                let items = [];
+                try {
+                    // Handle different possible formats of items data
+                    if (typeof invoice.items === 'string') {
+                        items = JSON.parse(invoice.items);
+                    } else if (Array.isArray(invoice.items)) {
+                        items = invoice.items;
+                    } else {
+                        console.error('Invalid items format:', invoice.items);
+                        showToast("Invalid invoice items format", "error");
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Error parsing invoice items:', e);
+                    showToast("Failed to parse invoice items", "error");
+                    return;
+                }
+
+                console.log('Parsed items:', items); // Debug log
+
+                // Set modal title
+                document.getElementById('modalInvoiceId').textContent = invoiceId;
+
+                const itemsList = document.getElementById('itemsList');
+                itemsList.innerHTML = '';
+
+                // Check if items exist and is an array
+                if (!Array.isArray(items) || items.length === 0) {
+                    const noItemsDiv = document.createElement('div');
+                    noItemsDiv.className = 'text-center text-gray-500 py-4';
+                    noItemsDiv.textContent = 'No items found for this invoice';
+                    itemsList.appendChild(noItemsDiv);
+                } else {
+                    // Add each item
+                    items.forEach((item, index) => {
+                        console.log('Processing item:', item); // Debug log
+                        
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg';
+                        
+                        // Handle your specific database format
+                        const productName = item.productName || item.product || item.name || `Item ${index + 1}`;
+                        const quantity = item.quantity || item.qty || 1;
+                        const price = item.unitAmount || item.price || item.unitPrice || item.cost || 0;
+                        
+                        itemDiv.innerHTML = `
+                            <div>
+                                <div class="font-medium text-gray-900">${productName}</div>
+                                <div class="text-sm text-gray-500">Quantity: ${quantity}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium text-gray-900">LKR ${(parseFloat(price) / 100).toFixed(2)}</div>
+                                <div class="text-sm text-gray-500">each</div>
+                            </div>
+                        `;
+                        itemsList.appendChild(itemDiv);
+                    });
+                }
+
+                // Add total section
+                const totalDiv = document.createElement('div');
+                totalDiv.className = 'flex justify-between items-center p-3 bg-blue-50 rounded-lg border-t-2 border-blue-200 mt-3';
+                totalDiv.innerHTML = `
+                    <div class="font-bold text-gray-900">Total</div>
+                    <div class="font-bold text-blue-600">LKR ${(invoice.total / 100).toFixed(2)}</div>
+                `;
+                itemsList.appendChild(totalDiv);
+
+                // Show modal
+                document.getElementById('itemsModal').classList.remove('hidden');
+            }
+
+            // Download invoice as PDF
+            function downloadInvoice(invoiceId) {
+                console.log('Download called for invoice:', invoiceId); // Debug log
+                
+                const invoice = invoicesMap[invoiceId];
+                if (!invoice) {
+                    console.error('Invoice not found for download:', invoiceId);
+                    showToast("Invoice not found", "error");
+                    return;
+                }
+
+                // Check if jsPDF is available
+                if (!jsPDF) {
+                    console.error('jsPDF not available');
+                    showToast("PDF generation not available", "error");
+                    return;
+                }
+
+                // Show loading overlay
+                document.getElementById('loadingOverlay').classList.remove('hidden');
+
+                // Generate PDF after a small delay to show loading
+                setTimeout(() => {
+                    try {
+                        generatePDF(invoice);
+                        showToast(`Invoice #${invoiceId} downloaded successfully!`, "success");
+                    } catch (error) {
+                        console.error('PDF generation failed:', error);
+                        showToast("Failed to generate PDF: " + error.message, "error");
+                    } finally {
+                        document.getElementById('loadingOverlay').classList.add('hidden');
+                    }
+                }, 500);
+            }
+
+            // Generate PDF
+            function generatePDF(invoice) {
+                console.log('Generating PDF for:', invoice); // Debug log
+                
+                if (!jsPDF) {
+                    throw new Error('jsPDF not initialized');
+                }
+                
+                const doc = new jsPDF();
+                
+                // Parse items
+                let items = [];
+                try {
+                    if (typeof invoice.items === 'string') {
+                        items = JSON.parse(invoice.items);
+                    } else if (Array.isArray(invoice.items)) {
+                        items = invoice.items;
+                    }
+                } catch (e) {
+                    console.error('Error parsing items for PDF:', e);
+                    items = [];
+                }
+
+                const {date, time} = formatDate(invoice.createdAt);
+                
+                // Header
+                doc.setFontSize(20);
+                doc.setTextColor(51, 51, 51);
+                doc.text('INVOICE', 20, 25);
+                
+                // Invoice details
+                doc.setFontSize(12);
+                doc.setTextColor(102, 102, 102);
+                doc.text(`Invoice #${invoice.id}`, 20, 35);
+                doc.text(`Date: ${date} at ${time}`, 20, 42);
+                
+                // Company details (you can customize this)
+                doc.setFontSize(10);
+                doc.setTextColor(128, 128, 128);
+                doc.text('Venus Fashion Pvt Ltd', 120, 35);
+                doc.text('123 Business Street', 120, 42);
+                doc.text('City, State 12345', 120, 49);
+                doc.text('Phone: (555) 123-4567', 120, 56);
+                
+                // Items table header
+                let yPos = 70;
+                doc.setFontSize(11);
+                doc.setTextColor(51, 51, 51);
+                doc.setFillColor(240, 240, 240);
+                doc.rect(20, yPos, 170, 8, 'F');
+                doc.text('Product', 22, yPos + 5);
+                doc.text('Qty', 110, yPos + 5);
+                doc.text('Unit Price', 130, yPos + 5);
+                doc.text('Total', 170, yPos + 5);
+                
+                yPos += 12;
+                
+                // Items data
+                let calculatedTotal = 0;
+                
+                if (items && items.length > 0) {
+                    items.forEach((item, index) => {
+                        const productName = item.productName || item.product || item.name || `Item ${index + 1}`;
+                        const quantity = parseInt(item.quantity) || 1;
+                        const unitAmount = parseFloat(item.unitAmount) || 0;
+                        
+                        // Convert unit amount from cents to currency
+                        const unitPrice = unitAmount / 100;
+                        const lineTotal = quantity * unitPrice;
+                        calculatedTotal += lineTotal;
+                        
+                        console.log(`PDF Item: ${productName}, Qty: ${quantity}, Unit: ${unitPrice}, Total: ${lineTotal}`);
+                        
+                        doc.setFontSize(9);
+                        doc.setTextColor(51, 51, 51);
+                        
+                        // Truncate long product names
+                        const maxProductLength = 25;
+                        const displayProduct = productName.length > maxProductLength 
+                            ? productName.substring(0, maxProductLength) + '...'
+                            : productName;
+                            
+                        doc.text(displayProduct, 22, yPos);
+                        doc.text(quantity.toString(), 112, yPos);
+                        doc.text(`LKR ${unitPrice.toFixed(2)}`, 130, yPos);
+                        doc.text(`LKR ${lineTotal.toFixed(2)}`, 170, yPos);
+                        
+                        yPos += 8;
+                    });
+                } else {
+                    doc.setFontSize(9);
+                    doc.setTextColor(128, 128, 128);
+                    doc.text('No items found', 22, yPos);
+                    yPos += 8;
+                }
+                
+                // Add some spacing before total
+                yPos += 5;
+                
+                // Total section
+                doc.setDrawColor(200, 200, 200);
+                doc.line(130, yPos, 190, yPos);
+                yPos += 8;
+                
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(51, 51, 51);
+                doc.text('TOTAL:', 130, yPos);
+                
+                // Use the invoice total from database (already in cents, so divide by 100)
+                const invoiceTotal = (invoice.total / 100);
+                doc.text(`LKR ${invoiceTotal.toFixed(2)}`, 170, yPos);
+                
+                // Debug log to compare calculated vs database total
+                console.log(`Calculated Total: ${calculatedTotal.toFixed(2)}, Database Total: ${invoiceTotal.toFixed(2)}`);
+                
+                // Footer - only add if we have space
+                yPos += 15;
+                if (yPos < 250) { // Only add footer if it fits on page
+                    doc.setFontSize(8);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(128, 128, 128);
+                    doc.text('Thank you for your business!', 20, yPos);
+                    doc.text('This is a computer generated invoice.', 20, yPos + 6);
+                }
+                
+                // Save the PDF
+                doc.save(`invoice-${invoice.id}.pdf`);
+            }
+
+            // Show toast notification
+            function showToast(message, type = "success") {
+                const toast = document.getElementById('toast');
+                const toastMessage = document.getElementById('toast-message');
+                const toastDiv = toast.querySelector('div');
+                
+                // Update message
+                toastMessage.textContent = message;
+                
+                // Update color based on type
+                if (type === "error") {
+                    toastDiv.className = 'bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2';
+                    toastDiv.querySelector('i').className = 'fas fa-exclamation-circle';
+                } else {
+                    toastDiv.className = 'bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2';
+                    toastDiv.querySelector('i').className = 'fas fa-check-circle';
+                }
+                
+                toast.classList.remove('hidden');
+
+                // Hide toast after 3 seconds
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3000);
+            }
+
+            // Close modal function
+            function closeModal() {
+                document.getElementById('itemsModal').classList.add('hidden');
+            }
+
+            // Fetch and load invoices
+            function loadInvoices() {
+                fetch('InvoiceController')
+                    .then(res => {
+                        if (!res.ok) {
+                            throw new Error(`HTTP error! status: ${res.status}`);
+                        }
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.status && data.invoices) {
+                            allInvoices = data.invoices;
+                            filteredInvoices = [...allInvoices];
+                            currentPage = 1;
+                            renderCurrentPage();
+                            updatePagination();
+                        } else {
+                            console.error('Failed to load invoices:', data.message);
+                            showToast('Failed to load invoices', 'error');
+                        }
+                    })
+                    .catch(e => {
+                        console.error('Error loading invoices:', e);
+                        showToast('Error loading invoices', 'error');
+                    });
+            }
+
+            // Load header and footer
+            function loadHeaderFooter() {
+                // Load header
+                fetch('header.html')
+                    .then(response => {
+                        if (response.ok) return response.text();
+                        throw new Error('Failed to load header');
+                    })
+                    .then(html => {
+                        document.getElementById('header-container').innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error('Header loading error:', err);
+                    });
+
+                // Load footer
+                fetch('footer.html')
+                    .then(response => {
+                        if (response.ok) return response.text();
+                        throw new Error('Failed to load footer');
+                    })
+                    .then(html => {
+                        document.getElementById('footer-container').innerHTML = html;
+                    })
+                    .catch(err => {
+                        console.error('Footer loading error:', err);
+                    });
+            }
+
+            // Event listeners
+            document.addEventListener('DOMContentLoaded', () => {
+                loadInvoices();
+                loadHeaderFooter();
+                setupSearch();
+                setupPaginationControls();
+                
+                // Modal click outside to close
+                document.getElementById('itemsModal').addEventListener('click', e => {
+                    if (e.target.id === 'itemsModal') {
+                        closeModal();
+                    }
+                });
+
+                // Loading overlay click to prevent closing
+                document.getElementById('loadingOverlay').addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+
+        </script>
+    </body>
+</html>

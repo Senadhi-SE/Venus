@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Advanced Search | StyleHub</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            .filter-section {
+                transition: all 0.3s ease;
+            }
+            .filter-section h3 {
+                cursor: pointer;
+            }
+            .filter-options {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+            }
+            .filter-options.active {
+                max-height: 500px;
+            }
+            .color-option.selected {
+                border: 2px solid #4f46e5;
+                transform: scale(1.1);
+            }
+            .size-option.selected {
+                background-color: #4f46e5;
+                color: white;
+            }
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            }
+            .mobile-menu {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-out;
+            }
+            .mobile-menu.active {
+                max-height: 500px;
+            }
+        </style>
+    </head>
+    <body class="font-sans bg-gray-50">
+        <!-- Header Component -->
+        <!-- Header -->
+        <div id="header-container"></div>        
+        <script>
+            // Load header
+            fetch('header.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        document.getElementById('header-container').innerHTML = data;
+                    });
+        </script>
+
+        <!-- Advanced Search Section -->
+        <section class="py-12">
+            <div class="container mx-auto px-4">                
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- Filters Column -->
+                    <div class="lg:w-1/4 space-y-6">
+                        <!-- Search Box -->
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <div class="relative">
+                                <input type="text" id="search-input" placeholder="Search products..." class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button class="absolute right-3 top-3 text-gray-400 hover:text-indigo-600">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Categories Filter -->
+                        <div class="filter-section bg-white p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-lg mb-3 flex justify-between items-center">
+                                Categories
+                                <i class="fas fa-chevron-down"></i>
+                            </h3>
+                            <div class="filter-options active">
+                                <div class="space-y-2" id="category-container">
+                                    <!-- dynamically loaded -->
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Price Range Filter -->
+                        <div class="filter-section bg-white p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-lg mb-3 flex justify-between items-center">
+                                Price Range
+                                <i class="fas fa-chevron-down"></i>
+                            </h3>
+                            <div class="filter-options active">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <input type="number" placeholder="Min" class="w-full p-2 border rounded">
+                                    <span>to</span>
+                                    <input type="number" placeholder="Max" class="w-full p-2 border rounded">
+                                </div>
+                                <input type="range" class="w-full" min="0" max="1000" step="10">
+                                <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                    <span>$0</span>
+                                    <span>$1000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Colors Filter -->
+                        <div class="filter-section bg-white p-4 rounded-lg shadow">
+                            <h3 class="font-bold text-lg mb-3 flex justify-between items-center">
+                                Colors
+                                <i class="fas fa-chevron-down"></i>
+                            </h3>
+                            <div class="filter-options active">
+                                <div class="flex flex-wrap gap-2" id="color-container">
+                                    <!-- Color buttons will be dynamically loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition">Apply Filters</button>
+                        <button class="w-full bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition">Reset All</button>
+                    </div>
+
+                    <!-- Results Column -->
+                    <div class="lg:w-3/4">
+                        <div class="bg-white p-4 rounded-lg shadow mb-6">
+                            <div class="flex flex-col md:flex-row justify-between items-center">
+                                <p class="text-gray-600 mb-4 md:mb-0">Showing <span id="result-count">24</span> results</p>
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-gray-600">Sort by:</span>
+                                    <select class="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option>Featured</option>
+                                        <option>Price: Low to High</option>
+                                        <option>Price: High to Low</option>
+                                        <option>Newest Arrivals</option>
+                                        <option>Best Selling</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="product-grid">
+                            <!-- Product cards -->
+
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="flex justify-center mt-8">
+                            <nav class="flex items-center space-x-2">
+                                <button class="px-4 py-2 border rounded hover:bg-gray-100">&laquo; Prev</button>
+                                <button class="px-4 py-2 border rounded bg-indigo-600 text-white">1</button>
+                                <button class="px-4 py-2 border rounded hover:bg-gray-100">2</button>
+                                <button class="px-4 py-2 border rounded hover:bg-gray-100">3</button>
+                                <button class="px-4 py-2 border rounded hover:bg-gray-100">4</button>
+                                <button class="px-4 py-2 border rounded hover:bg-gray-100">Next &raquo;</button>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>       
+        <!-- Footer -->
+        <div id="footer-container"></div>        
+        <script>
+            // Load footer
+            fetch('footer.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        document.getElementById('footer-container').innerHTML = data;
+                    });
+        </script>                
+        <script>
+            // Toggle filter sections
+            document.querySelectorAll('.filter-section h3').forEach(header => {
+                header.addEventListener('click', () => {
+                    const section = header.parentElement;
+                    const options = section.querySelector('.filter-options');
+                    const icon = header.querySelector('i');
+
+                    options.classList.toggle('active');
+                    icon.classList.toggle('fa-chevron-down');
+                    icon.classList.toggle('fa-chevron-up');
+                });
+            });
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('active');
+            });
+
+            // Color selection
+            document.querySelectorAll('.color-option').forEach(color => {
+                color.addEventListener('click', function () {
+                    this.classList.toggle('selected');
+                });
+            });
+
+            // Size selection
+            document.querySelectorAll('.size-option').forEach(size => {
+                size.addEventListener('click', function () {
+                    this.classList.toggle('selected');
+                });
+            });
+
+            // Search functionality
+            document.getElementById('search-input').addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+                const products = document.querySelectorAll('.product-card');
+                let visibleCount = 0;
+
+                products.forEach(product => {
+                    const title = product.querySelector('h3').textContent.toLowerCase();
+                    if (title.includes(searchTerm)) {
+                        product.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+
+                document.getElementById('result-count').textContent = visibleCount;
+            });
+        </script>
+        <script src="assets/js/advanced-search.js"></script>
+    </body>
+</html>

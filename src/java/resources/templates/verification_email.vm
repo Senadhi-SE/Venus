@@ -1,0 +1,13 @@
+<html>
+  <body style="font-family: Arial, sans-serif;">
+    <div style="background: #f4f4f4; padding: 20px; border-radius: 8px;">
+      <h2>Verify Your Email Address</h2>
+      <p>Your verification code is:</p>
+      <h1 style="color: #1a73e8;">$code</h1>
+      <p>Please enter this code to activate your account.</p>
+      <hr>
+      <small>If you did not request this, please ignore this email.</small>
+    </div>
+  </body>
+</html>
+

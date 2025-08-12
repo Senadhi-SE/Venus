@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>Fashion Store Login</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <!---Custom CSS File--->
+        <link rel="stylesheet" href="assets//css//signIn.css">
+    </head>
+
+    <body onload="test()">
+        <div class="wrapper">
+            <div class="carousel">
+                <div class="carousel-images">
+                    <img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03" class="active">
+                    <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b">
+                    <img src="https://images.unsplash.com/photo-1617922001439-4a2e6562f328">
+                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f">
+                </div>
+            </div>
+            <div class="container">
+                <input type="checkbox" id="check">
+                <div class="login form">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <header>Welcome Back</header>
+                        <!-- <div style="width: 80px; height: 3px; background: green; margin-top: 4px;"></div> -->
+                    </div>
+                    <form action="#">
+                        <div class="input-group">
+                            <input type="text" placeholder="Email address" id="user_email">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" placeholder="Password" id="user_pwd">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <a href="#">Forgot password?</a>
+                        <input type="button" class="button" value="Sign In" onclick="signIn();">
+                    </form>
+                    <div class="signup">
+                        <span class="signup">Don't have an account?
+                            <label for="check">Signup</label>
+                        </span>
+                    </div>
+                </div>
+                <div class="registration form">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <header>Create Account</header>                    
+                    </div>                
+                    <div class="name-group">
+                        <div class="input-group">
+                            <input type="text" placeholder="First Name" id="fname">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" placeholder="Last Name" id="lname">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" placeholder="Email address" id="email">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" placeholder="Create password" id="pwd">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" placeholder="Confirm password">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <input onclick="signUp();" type="button" class="button" value="Sign Up"/>                
+                    <div class="signup">
+                        <span class="signup">Already have an account?
+                            <label for="check">Login</label>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="assets//js//sign-up.js"></script>        
+        <script src="assets//js//sign-in.js"></script>        
+<!--        Carousel functionality-->
+<!--        <script>
+            // Carousel functionality
+            const images = document.querySelectorAll('.carousel-images img');
+            let currentImage = 0;
+
+            function changeImage() {
+                images[currentImage].classList.remove('active');
+                currentImage = (currentImage + 1) % images.length;
+                images[currentImage].classList.add('active');
+            }
+
+            // Change image every 3 seconds
+            setInterval(changeImage, 3000);
+        </script>        -->
+<!--        Carousel functionality-->
+    </body>
+
+</html>
